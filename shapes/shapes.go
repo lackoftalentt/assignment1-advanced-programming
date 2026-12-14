@@ -79,7 +79,7 @@ func (t Triangle) Perimeter() float64 {
 	return t.SideA + t.SideB + t.SideC
 }
 
-func sName(s Shape) string {
+func shapeTypeName(s Shape) string {
 	switch s.(type) {
 	case Rectangle:
 		return "Rectangle"
@@ -97,7 +97,7 @@ func sName(s Shape) string {
 // PrintShapes prints the type, area, and perimeter of every shape in the slice.
 func PrintShapes(list []Shape) {
 	for _, shape := range list {
-		fmt.Printf("%-9s area: %-6.2f perimeter: %.2f\n", sName(shape), shape.Area(), shape.Perimeter())
+		fmt.Printf("%-9s area: %-6.2f perimeter: %.2f\n", shapeTypeName(shape), shape.Area(), shape.Perimeter())
 	}
 }
 

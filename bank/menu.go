@@ -51,7 +51,7 @@ func (a *BankAccount) RunMenu(scanner *bufio.Scanner) {
 				continue
 			}
 			for i, tx := range a.Transactions {
-				fmt.Printf("%d. %s\n", i+1, fmtTx(tx))
+				fmt.Printf("%d. %s\n", i+1, formatTransaction(tx))
 			}
 
 		case "0":

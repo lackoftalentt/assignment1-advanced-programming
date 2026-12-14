@@ -1,6 +1,9 @@
 package bank
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // Transaction records a single completed deposit or withdrawal operation.
 type Transaction struct {
@@ -19,7 +22,7 @@ type BankAccount struct {
 
 // NewBankAccount creates a new BankAccount with the given account number, holder name, and initial balance.
 func NewBankAccount(accountNumber, holderName string, initialBalance float64) *BankAccount {
-	if initialBalance < 0 {
+	if initialBalance < 0 || math.IsNaN(initialBalance) || math.IsInf(initialBalance, 0) {
 		initialBalance = 0
 	}
 	return &BankAccount{
@@ -30,8 +33,11 @@ func NewBankAccount(accountNumber, holderName string, initialBalance float64) *B
 	}
 }
 
-// Deposit adds a positive amount to the account balance and records the transaction.
+// Deposit adds a positive finite amount to the account balance and records the transaction.
 func (a *BankAccount) Deposit(amount float64) error {
+	if math.IsNaN(amount) || math.IsInf(amount, 0) {
+		return fmt.Errorf("deposit amount must be a finite number")
+	}
 	if amount <= 0 {
 		return fmt.Errorf("deposit amount must be greater than 0, got %.2f", amount)
 	}
@@ -45,9 +51,12 @@ func (a *BankAccount) Deposit(amount float64) error {
 	return nil
 }
 
-// Withdraw subtracts a positive amount from the account balance if sufficient funds exist
+// Withdraw subtracts a positive finite amount from the account balance if sufficient funds exist
 // and records the transaction.
 func (a *BankAccount) Withdraw(amount float64) error {
+	if math.IsNaN(amount) || math.IsInf(amount, 0) {
+		return fmt.Errorf("withdrawal amount must be a finite number")
+	}
 	if amount <= 0 {
 		return fmt.Errorf("withdrawal amount must be greater than 0, got %.2f", amount)
 	}
@@ -69,6 +78,6 @@ func (a *BankAccount) GetBalance() float64 {
 	return a.Balance
 }
 
-func fmtTx(tx Transaction) string {
+func formatTransaction(tx Transaction) string {
 	return fmt.Sprintf("%-8s %10.2f | Balance: %.2f", tx.Type, tx.Amount, tx.BalanceAfter)
 }

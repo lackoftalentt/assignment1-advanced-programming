@@ -1,6 +1,9 @@
 package bank
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestDepositUpdatesBalanceAndHistory(t *testing.T) {
 	acc := NewBankAccount("KZ-2516-001", "Beibarys Balykbayev", 0)
@@ -60,5 +63,25 @@ func TestBankAccountValidationAndHistory(t *testing.T) {
 	}
 	if len(acc.Transactions) != 2 {
 		t.Fatalf("expected 2 successful transactions, got %d", len(acc.Transactions))
+	}
+}
+
+func TestBankAccountRejectsNaNAndInf(t *testing.T) {
+	acc := NewBankAccount("KZ-2516-001", "Beibarys Balykbayev", 100)
+
+	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		if err := acc.Deposit(bad); err == nil {
+			t.Errorf("expected Deposit(%v) to fail", bad)
+		}
+		if err := acc.Withdraw(bad); err == nil {
+			t.Errorf("expected Withdraw(%v) to fail", bad)
+		}
+	}
+
+	if got := acc.GetBalance(); got != 100 {
+		t.Fatalf("expected balance to stay 100, got %.2f", got)
+	}
+	if len(acc.Transactions) != 0 {
+		t.Fatalf("expected 0 recorded transactions, got %d", len(acc.Transactions))
 	}
 }
